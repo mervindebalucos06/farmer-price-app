@@ -1,30 +1,41 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:farmer_price_app/main.dart';
+import 'package:farmer_price_app/utils/formatters.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  testWidgets('list shows all 5 crops', (tester) async {
+    await tester.pumpWidget(const ProviderScope(child: FarmerPriceApp()));
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+    expect(find.text('Crop Prices'), findsOneWidget);
+    for (final name in [
+      'Rice (well-milled)',
+      'Corn (yellow)',
+      'Onion (red)',
+      'Tomato',
+      'Eggplant',
+    ]) {
+      expect(find.text(name), findsOneWidget);
+    }
+  });
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+  testWidgets('tapping a crop opens its detail screen', (tester) async {
+    await tester.pumpWidget(const ProviderScope(child: FarmerPriceApp()));
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    await tester.tap(find.text('Tomato'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Kamatis'), findsOneWidget);
+    expect(find.text('₱60.00'), findsOneWidget);
+    expect(find.text('Calabarzon'), findsOneWidget);
+    expect(find.text('Dec 21, 2026'), findsOneWidget);
+    expect(find.byType(BackButton), findsOneWidget);
+  });
+
+  test('formatPeso adds thousands separators', () {
+    expect(formatPeso(1234.5), '₱1,234.50');
+    expect(formatPeso(48), '₱48.00');
   });
 }
